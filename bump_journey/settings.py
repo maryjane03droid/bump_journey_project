@@ -30,6 +30,8 @@ INSTALLED_APPS = [
     'accounts',
     'tracker',
     'staff',
+    'shop',
+    'community',
 ]
 
 CORS_ALLOW_ALL_ORIGINS = True
