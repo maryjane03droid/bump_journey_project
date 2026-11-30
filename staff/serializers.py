@@ -19,7 +19,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     referred_to_username = serializers.ReadOnlyField(source='referred_to.username')
     patient = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False)
     doctor = serializers.PrimaryKeyRelatedField(read_only=True)
-    status = serializers.CharField(read_only=False)
+    status = serializers.CharField(required=False)
 
     class Meta:
         model = Appointment
@@ -36,6 +36,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
             'date': {'required': False},
             'time': {'required': False},
             'reason': {'required': False},
+            'status': {'required': False},
             'is_locked': {'read_only': True},
             'locked_by': {'read_only': True},
             'referred_by': {'read_only': True},

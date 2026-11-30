@@ -1,3 +1,4 @@
+
 from django.db import models
 from django.contrib.auth import get_user_model
 
@@ -19,8 +20,9 @@ class Appointment(models.Model):
         ('REVIEWED', 'Reviewed'),
     ]
 
-    patient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='appointments')
-
+    patient = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='appointments'
+    )
     doctor = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -28,12 +30,12 @@ class Appointment(models.Model):
         null=True,
         blank=True
     )
-
     date = models.DateField(null=True, blank=True)
     time = models.TimeField(null=True, blank=True)
     reason = models.CharField(max_length=255, blank=True, null=True)
-    status = models.CharField(max_length=35, choices=STATUS_CHOICES, default='REQUESTED')
-
+    status = models.CharField(
+        max_length=35, choices=STATUS_CHOICES, default='REQUESTED'
+    )
     is_locked = models.BooleanField(default=False)
     locked_by = models.ForeignKey(
         User,
@@ -42,7 +44,6 @@ class Appointment(models.Model):
         blank=True,
         related_name='locked_appointments'
     )
-
     referred_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -57,7 +58,6 @@ class Appointment(models.Model):
         blank=True,
         related_name='referrals_received'
     )
-
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -67,9 +67,18 @@ class Appointment(models.Model):
     def __str__(self):
         doctor_name = self.doctor.username if self.doctor else "Unassigned"
         return f"{self.patient.username} - {self.status} ({doctor_name})"
+
+
 class StaffNote(models.Model):
-    patient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='staff_notes')
-    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='authored_notes', null=True)
+    patient = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='staff_notes'
+    )
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='authored_notes',
+        null=True
+    )
     appointment = models.ForeignKey(
         Appointment,
         on_delete=models.SET_NULL,
@@ -92,12 +101,14 @@ class StaffNote(models.Model):
 class AuditTrail(models.Model):
     ACTION_CHOICES = [
         ('PROFILE_CREATED', 'Profile Created'),
+        ('PROFILE_UPDATED', 'Profile Updated'),
         ('VITALS_ADDED', 'Vitals Added'),
         ('VITALS_UPDATED', 'Vitals Updated'),
         ('VITALS_DELETED', 'Vitals Deleted'),
         ('APPOINTMENT_REQUESTED', 'Appointment Requested'),
         ('APPOINTMENT_SCHEDULED', 'Appointment Scheduled'),
         ('APPOINTMENT_COMPLETED', 'Appointment Completed'),
+        ('APPOINTMENT_REVIEWED', 'Appointment Reviewed'),
         ('CASE_LOCKED', 'Case Locked'),
         ('CASE_REFERRED', 'Case Referred'),
         ('STAFF_REGISTERED', 'Staff Registered'),
@@ -107,7 +118,9 @@ class AuditTrail(models.Model):
     ]
 
     id = models.AutoField(primary_key=True)
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='audit_actions')
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='audit_actions'
+    )
     user_role = models.CharField(max_length=20)
     action = models.CharField(max_length=30, choices=ACTION_CHOICES)
     patient = models.ForeignKey(
@@ -126,4 +139,7 @@ class AuditTrail(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.user.username} - {self.action} ({self.created_at.strftime('%Y-%m-%d %H:%M')})"
+        return (
+            f"{self.user.username} - {self.action} "
+            f"({self.created_at.strftime('%Y-%m-%d %H:%M')})"
+        )
